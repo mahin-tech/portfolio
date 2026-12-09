@@ -28,7 +28,7 @@ export const profile = {
   email: "prajapatimahin@gmail.com",
   phone: "+91 63525 20782",
   phoneHref: "+916352520782",
-  resumeUrl: "/Mahin_Prajapati_Resume.pdf",
+  resumeUrl: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/Mahin_Prajapati_Resume.pdf`,
   linkedin: "https://www.linkedin.com/in/mahin-prajapati-8518a0187/",
   github: "https://github.com/mahin-tech",
   summary:
