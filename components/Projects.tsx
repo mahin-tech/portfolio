@@ -5,6 +5,7 @@ import { projects, type Project } from "@/data/resume";
 import { ArrowIcon, CloseIcon, UsersIcon } from "./Icons";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import SystemDesign from "./SystemDesign";
 
 const filters = ["All", "MongoDB", "PostgreSQL", "Next.js", "Payments"] as const;
 type Filter = (typeof filters)[number];
@@ -146,7 +147,9 @@ export default function Projects() {
 
             <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                ["Team", `${selected.teamSize} people`],
+                selected.teamSize
+                  ? ["Team", `${selected.teamSize} people`]
+                  : ["Role", selected.role ?? "Developer"],
                 ["Backend", selected.backend],
                 ["Frontend", selected.frontend],
                 ["Database", selected.database],
@@ -174,6 +177,8 @@ export default function Projects() {
                 </li>
               ))}
             </ul>
+
+            {selected.systemDesign && <SystemDesign design={selected.systemDesign} />}
 
             <div className="mt-6 flex flex-wrap gap-1.5">
               {selected.tags.map((t) => (

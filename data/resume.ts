@@ -35,7 +35,7 @@ export const profile = {
     "MERN Stack Developer with 5+ years of experience in designing and developing scalable, secure, and high-performance web applications using MongoDB, Express.js, React.js, and Node.js.",
   about: [
     "I'm a backend-focused full stack developer who enjoys turning complex business requirements into clean, reliable RESTful APIs and well-structured databases.",
-    "Over the years I've shipped job marketplaces, event ticketing, GST billing, a news platform, and a blockchain NFT marketplace — integrating payment gateways like Stripe and Braintree, real-time chat with Socket.io, and third-party APIs along the way.",
+    "Over the years I've shipped job marketplaces, event ticketing, GST billing, a news platform, and a real-time face recognition attendance system — integrating payment gateways like Stripe and Braintree, real-time chat with Socket.io, and third-party APIs along the way.",
   ],
 };
 
@@ -97,12 +97,23 @@ export const experience = [
   },
 ];
 
+// Architecture shown in a project's detail view. `links[i]` labels the
+// connection between `layers[i]` and `layers[i + 1]`.
+export type SystemDesign = {
+  layers: { name: string; tech: string; points: string[]; store?: string }[];
+  links: string[];
+  flows: { title: string; steps: string[] }[];
+  decisions: string[];
+};
+
 export type Project = {
   name: string;
   tagline: string;
   description: string;
   responsibilities: string[];
-  teamSize: number;
+  teamSize?: number;
+  role?: string;
+  systemDesign?: SystemDesign;
   backend: string;
   frontend: string;
   database: string;
@@ -125,6 +136,126 @@ const backendRole = (db: "MongoDB" | "PostgreSQL") =>
 
 export const projects: Project[] = [
   {
+    name: "Camera Face Attendance System",
+    tagline: "Real-time face recognition & attendance platform",
+    description:
+      "A distributed, real-time biometric attendance and surveillance platform that automates attendance across multiple sites using IP cameras and edge recognition servers. A central MERN-stack management portal works with Python-based AI inference and video streaming services to deliver accurate facial recognition, QR-based check-ins, live camera monitoring, and audit-ready reporting with role-based access control.",
+    responsibilities: [
+      "Developed a full-stack central management platform with multi-role access control (Admin, Sub-Admin) and site-scoped permissions.",
+      "Implemented JWT authentication, permission-based authorization middleware, and email-based password reset workflows using Nodemailer.",
+      "Built user, user-type, site, and camera management modules alongside face enrollment and QR code generation workflows.",
+      "Engineered real-time edge-to-central server communication using Socket.IO for live attendance updates, camera health monitoring, and instant alerts.",
+      "Integrated Python/FastAPI face recognition services powered by PyTorch (facenet-pytorch MTCNN & InceptionResnetV1), OpenCV, and pyzbar for real-time facial matching and QR code detection.",
+      "Developed live video streaming pipelines supporting HLS (hls.js, FFmpeg) and MJPEG proxy feeds for multi-camera monitoring.",
+      "Built attendance tracking, live recognition logs, and unknown-face monitoring modules with automated check-in/check-out logging.",
+      "Created interactive admin dashboards and exportable attendance/monthly reports using Recharts and jsPDF (jspdf-autotable).",
+      "Implemented real-time notifications and comprehensive activity/audit logging across administrative and system events.",
+      "Designed and optimized MongoDB/Mongoose schemas for users, sites, cameras, attendance records, roles, and face recognition logs.",
+      "Improved platform scalability, security, and maintainability through end-to-end TypeScript architecture across the Node.js backend and React/Vite frontend.",
+    ],
+    role: "MERN Stack Developer",
+    systemDesign: {
+      layers: [
+        {
+          name: "Admin Portal",
+          tech: "React · Vite · TypeScript · Tailwind CSS",
+          points: [
+            "Role-based dashboards with Recharts",
+            "Attendance & monthly reports exported with jsPDF",
+            "Multi-camera live view with hls.js and MJPEG feeds",
+          ],
+        },
+        {
+          name: "Central Management Server",
+          tech: "Node.js · Express · TypeScript · Socket.IO",
+          points: [
+            "JWT auth and permission-based middleware",
+            "Admin / Sub-Admin roles scoped per site",
+            "Socket.IO hub for live updates, alerts and notifications",
+            "Activity & audit logging, Nodemailer password resets",
+          ],
+          store: "MongoDB (Mongoose): users, roles, sites, cameras, attendance, recognition logs",
+        },
+        {
+          name: "Edge Recognition Servers (one per site)",
+          tech: "Python · FastAPI · PyTorch · OpenCV · FFmpeg",
+          points: [
+            "Face detection with MTCNN, embeddings with InceptionResnetV1 (FaceNet)",
+            "QR code detection with pyzbar",
+            "Video streaming via FFmpeg (HLS) and MJPEG proxy",
+          ],
+        },
+        {
+          name: "IP Cameras",
+          tech: "Multiple cameras across multiple sites",
+          points: ["Continuous video feeds for recognition and live monitoring"],
+        },
+      ],
+      links: [
+        "REST API (JWT) · Socket.IO events · live video",
+        "Socket.IO: attendance events, camera health, alerts",
+        "Video streams",
+      ],
+      flows: [
+        {
+          title: "Face attendance",
+          steps: [
+            "Camera frame captured with OpenCV on the edge server",
+            "MTCNN detects faces; FaceNet produces an embedding",
+            "Embedding matched against enrolled faces",
+            "Check-in / check-out sent to central over Socket.IO",
+            "Saved to MongoDB and pushed live to dashboards",
+          ],
+        },
+        {
+          title: "QR check-in",
+          steps: [
+            "QR code generated for the user in the portal",
+            "pyzbar decodes the QR from the camera frame",
+            "Attendance event logged through the same real-time path",
+          ],
+        },
+        {
+          title: "Unknown faces",
+          steps: [
+            "Unmatched faces recorded in recognition logs",
+            "Shown in the unknown-face monitoring module with real-time alerts",
+          ],
+        },
+        {
+          title: "Live monitoring",
+          steps: [
+            "FFmpeg converts camera streams to HLS",
+            "Browser plays HLS with hls.js, or MJPEG proxy feeds",
+            "Camera health reported to central in real time",
+          ],
+        },
+      ],
+      decisions: [
+        "Edge inference: recognition runs at each site near the cameras, while the central server handles management, data and real-time fan-out.",
+        "Persistent Socket.IO connections between edge and central for instant attendance updates, health checks and alerts.",
+        "Site-scoped role-based access so Sub-Admins see only the sites they manage.",
+        "Audit-ready by design: every administrative and system event is logged.",
+        "End-to-end TypeScript across the Node.js backend and React frontend.",
+      ],
+    },
+    backend: "Node.js, Express.js, Python (FastAPI)",
+    frontend: "React.js, TypeScript, Tailwind CSS",
+    database: "MongoDB",
+    tags: [
+      "React",
+      "Node.js",
+      "Socket.IO",
+      "FastAPI",
+      "TypeScript",
+      "MongoDB",
+      "PyTorch (FaceNet)",
+      "OpenCV",
+      "FFmpeg",
+      "HLS.js",
+    ],
+  },
+  {
     name: "NewsCapital",
     tagline: "News management platform",
     description:
@@ -144,25 +275,6 @@ export const projects: Project[] = [
     database: "MongoDB",
     tags: ["Next.js", "React", "Node.js", "MongoDB", "Notifications"],
     liveUrl: "https://www.newscapital.com/",
-  },
-  {
-    name: "Episap",
-    tagline: "Blockchain NFT idea marketplace",
-    description:
-      "A blockchain-based NFT idea management system that lets users upload, buy, and sell NFT ideas, with robust user management and content moderation. Built on Ethereum for secure transactions and transparent record-keeping.",
-    responsibilities: [
-      "Implemented role-based access for Regular Users, Wardens, and Admin (Master Warden).",
-      "Built the moderation & voting system — upvote, downvote, or flag inappropriate ideas.",
-      "Designed the Master Warden workflow to review flagged content and approve or reject it.",
-      "Integrated on-chain transaction tracking for all NFT sales, purchases, and transfers.",
-      "Developed smart contracts for NFT ownership, transactions, and automated royalties.",
-      "Optimized for scalability, performance, and data integrity in a decentralized environment.",
-    ],
-    teamSize: 4,
-    backend: "Node.js",
-    frontend: "React.js",
-    database: "MongoDB",
-    tags: ["Ethereum", "Smart Contracts", "React", "Node.js", "MongoDB"],
   },
   {
     name: "Sizigi",
